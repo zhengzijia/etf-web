@@ -4,3 +4,6 @@ cache/
 # Python
 __pycache__/
 *.pyc
+
+# 调试用：ETF 原始跟踪标的（F10 抓取缓存，不入库）
+etf_tracking_raw.json

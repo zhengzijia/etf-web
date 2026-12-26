@@ -69,6 +69,24 @@ ETF_CANDIDATES = {
 }
 
 
+def load_etf_tracking():
+    """加载 ETF→跟踪指数 映射（etf_tracking.json，由东财 F10「跟踪标的」生成）。
+    返回 {指数名: [ETF代码]}；文件缺失或解析失败返回 None（回退硬编码 ETF_CANDIDATES）。"""
+    p = os.path.join(HERE, "etf_tracking.json")
+    if not os.path.exists(p):
+        return None
+    try:
+        with open(p, encoding="utf-8") as f:
+            mapping = json.load(f)  # {code: index_name}
+        groups = {}
+        for code, idx in mapping.items():
+            groups.setdefault(idx, []).append(code)
+        return groups
+    except Exception as e:
+        print(f"加载 etf_tracking.json 失败: {e}")
+        return None
+
+
 def cache_path(name):
     return os.path.join(CACHE, name + ".json")
 
@@ -329,9 +347,10 @@ def main():
     print(f"上交所份额: {len(sse)} 只基金")
 
     # 4. 各指数：市值 + 比例
+    tracking = load_etf_tracking()  # 动态跟踪指数映射（完整清单），失败回退硬编码
     result = {}
     for name, meta in INDEX_META.items():
-        candidates = ETF_CANDIDATES[name]
+        candidates = (tracking or {}).get(name) or ETF_CANDIDATES[name]
         # 价格（增量）
         prices = {}
         for code in candidates:
